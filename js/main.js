@@ -561,7 +561,7 @@
         }, relationships: { list: { data: { type: "list", id: KLAVIYO_LIST_ID } } } } })
       }).then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
-        say("Almost there! Check your inbox (and spam folder) to confirm.", true);
+        say("You're on the boarding list. Welcome aboard!", true);
         form.reset();
         try { if (window.fbq) fbq("track", "Lead"); } catch (err) {}
         try { if (window.gtag) gtag("event", "sign_up", { method: form.getAttribute("data-source") || "website" }); } catch (err) {}
