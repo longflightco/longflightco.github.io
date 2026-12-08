@@ -558,6 +558,20 @@ body.menu-open .nav__mobile { transform: translateY(0); opacity: 1; visibility: 
 .pdp-reviews__card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; padding: clamp(1.25rem, 3vw, 1.75rem); border: 1px solid var(--line-soft); border-radius: var(--radius); }
 .pdp-reviews__lead { margin: 0; font-weight: 500; font-size: 1rem; }
 .pdp-reviews__sub { margin: 0 0 0.4rem; color: var(--graphite); font-size: 0.9rem; }
+.review-form { display: grid; gap: 1rem; width: 100%; margin-top: 0.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line-soft); }
+.review-form[hidden] { display: none; }
+.review-form .btn { justify-self: start; }
+.review-stars { border: 0; padding: 0; margin: 0; }
+.review-stars legend { padding: 0; margin-bottom: 0.35rem; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--graphite); font-weight: 600; }
+.review-stars__row { display: inline-flex; flex-direction: row-reverse; gap: 0.15rem; }
+.review-stars__row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.review-stars__row label { font-size: 2rem; line-height: 1; padding: 0.2rem; cursor: pointer; color: var(--mist); transition: color 0.2s var(--ease); }
+.review-stars__row label:hover, .review-stars__row label:hover ~ label,
+.review-stars__row input:checked ~ label { color: var(--ink); }
+.review-stars__row input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+.review-form__note { margin: -0.25rem 0 0; color: var(--graphite); font-size: 0.82rem; }
+.review-form__msg { margin: 0; min-height: 1.2em; font-size: 0.9rem; }
+.review-form__msg.is-error { color: #b3261e; }
 /* Complete-the-set nudge (above Add to bag) + section */
 .set-nudge { margin: 1.25rem 0 1rem; padding: 0.9rem 1rem; border: 1px solid var(--line-soft); border-radius: 12px; }
 .set-nudge__top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.45rem; }

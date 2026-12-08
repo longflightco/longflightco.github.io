@@ -571,6 +571,48 @@
     });
   });
 
+  /* ---------- Product reviews → Judge.me (public review endpoint, no private key) ---------- */
+  var JUDGEME_SHOP = "ytrwtb-sy.myshopify.com";
+  document.querySelectorAll("[data-review-toggle]").forEach(function (toggle) {
+    var form = document.getElementById(toggle.getAttribute("aria-controls"));
+    if (!form) return;
+    toggle.addEventListener("click", function () {
+      var open = form.hasAttribute("hidden");
+      if (open) form.removeAttribute("hidden"); else form.setAttribute("hidden", "");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) { var first = form.querySelector('input[name="rating"]'); if (first) first.focus(); }
+    });
+  });
+  document.querySelectorAll("form[data-review-form]").forEach(function (form) {
+    var btn = form.querySelector('button[type="submit"]');
+    var msg = form.querySelector(".review-form__msg");
+    function say(text, ok) { if (msg) { msg.textContent = text; msg.classList.toggle("is-error", !ok); } }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var get = function (n) { var el = form.elements[n]; return el ? String(el.value || "").trim() : ""; };
+      var rated = form.querySelector('input[name="rating"]:checked');
+      var name = get("name"), email = get("email"), title = get("title"), body = get("body");
+      if (!rated) { say("Please choose a star rating.", false); return; }
+      if (!name) { say("Please enter your name.", false); form.elements.name.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("Please enter a valid email address.", false); form.elements.email.focus(); return; }
+      if (body.length < 5) { say("Please write a few words about the product.", false); form.elements.body.focus(); return; }
+      var data = new URLSearchParams({
+        shop_domain: JUDGEME_SHOP, platform: "shopify", id: form.getAttribute("data-product-id"),
+        name: name, email: email, rating: rated.value, title: title, body: body
+      });
+      if (btn) btn.disabled = true;
+      say("Sending…", true);
+      fetch("https://judge.me/api/v1/reviews", { method: "POST", body: data })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          say("Thanks for your review! It will appear once it's been checked.", true);
+          form.reset();
+        })
+        .catch(function () { say("Something went wrong. Please try again in a moment.", false); })
+        .then(function () { if (btn) btn.disabled = false; });
+    });
+  });
+
   /* ---------- Contact form → opens a pre-filled email ---------- */
   var contactForm = document.querySelector(".contact form");
   if (contactForm) {

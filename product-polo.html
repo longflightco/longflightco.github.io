@@ -124,8 +124,29 @@
       <h2 class="faq__title" id="pdpReviewsTitle">Reviews</h2>
       <div class="pdp-reviews__card">
         <p class="pdp-reviews__lead">Own the Polo Shirt? Tell other travellers how it held up.</p>
-        <p class="pdp-reviews__sub">Reviews are collected and published by Judge.me. Photos welcome.</p>
-        <a class="btn btn--ghost" href="https://shop.longflight.shop/products/longflight-polo-shirt#judgeme_product_reviews" target="_blank" rel="noopener">Write a review</a>
+        <p class="pdp-reviews__sub">Reviews are collected and published by Judge.me.</p>
+        <button class="btn btn--ghost" type="button" data-review-toggle aria-expanded="false" aria-controls="reviewForm">Write a review</button>
+        <form class="review-form" id="reviewForm" data-review-form data-product-id="9277112680597" hidden novalidate>
+          <fieldset class="review-stars">
+            <legend>Your rating <span aria-hidden="true">*</span></legend>
+            <div class="review-stars__row">
+              <input type="radio" id="rv-r5" name="rating" value="5" /><label for="rv-r5" title="5 stars"><span class="sr-only">5 stars</span>★</label>
+              <input type="radio" id="rv-r4" name="rating" value="4" /><label for="rv-r4" title="4 stars"><span class="sr-only">4 stars</span>★</label>
+              <input type="radio" id="rv-r3" name="rating" value="3" /><label for="rv-r3" title="3 stars"><span class="sr-only">3 stars</span>★</label>
+              <input type="radio" id="rv-r2" name="rating" value="2" /><label for="rv-r2" title="2 stars"><span class="sr-only">2 stars</span>★</label>
+              <input type="radio" id="rv-r1" name="rating" value="1" /><label for="rv-r1" title="1 star"><span class="sr-only">1 star</span>★</label>
+            </div>
+          </fieldset>
+          <div class="contact__row">
+            <div class="input"><label for="rv-name">Name <span aria-hidden="true">*</span></label><input id="rv-name" name="name" type="text" autocomplete="name" maxlength="60" required /></div>
+            <div class="input"><label for="rv-email">Email <span aria-hidden="true">*</span></label><input id="rv-email" name="email" type="email" inputmode="email" autocomplete="email" required /></div>
+          </div>
+          <div class="input"><label for="rv-title">Review title</label><input id="rv-title" name="title" type="text" maxlength="100" /></div>
+          <div class="input"><label for="rv-body">Your review <span aria-hidden="true">*</span></label><textarea id="rv-body" name="body" maxlength="5000" required></textarea></div>
+          <p class="review-form__note">Your email stays private. It's only used to confirm your review.</p>
+          <button class="btn" type="submit">Submit review</button>
+          <p class="review-form__msg" role="status" aria-live="polite"></p>
+        </form>
       </div>
     </section>
 
