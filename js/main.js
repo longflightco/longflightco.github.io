@@ -613,6 +613,68 @@
     });
   });
 
+  /* ---------- Published Judge.me reviews, shown above the "Write a review" card ---------- */
+  function starText(n) { n = Math.round(Number(n) || 0); return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
+  function plainText(html) { return new DOMParser().parseFromString(String(html || ""), "text/html").body.textContent.trim(); }
+  document.querySelectorAll("form[data-review-form]").forEach(function (form) {
+    var section = form.closest(".pdp-reviews"), card = form.closest(".pdp-reviews__card");
+    var pid = form.getAttribute("data-product-id");
+    if (!section || !card || !pid) return;
+    var list = document.createElement("div");
+    list.className = "review-list";
+    list.hidden = true;
+    section.insertBefore(list, card);
+    var page = 1, perPage = 5, more = null;
+    function load() {
+      var url = "https://api.judge.me/reviews/reviews_for_widget?" + new URLSearchParams({
+        url: JUDGEME_SHOP, shop_domain: JUDGEME_SHOP, platform: "shopify",
+        product_id: pid, page: String(page), per_page: String(perPage)
+      });
+      return fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (d) {
+          var reviews = (d && d.reviews) || [];
+          if (page === 1) {
+            if (!d || !d.number_of_reviews || !reviews.length) return;
+            var n = d.number_of_reviews;
+            var head = document.createElement("p");
+            head.className = "review-list__summary";
+            head.innerHTML = '<span class="review-list__stars" aria-hidden="true"></span> <strong></strong> <span></span>';
+            head.children[0].textContent = starText(d.average_rating);
+            head.children[1].textContent = Number(d.average_rating).toFixed(1) + " out of 5";
+            head.children[2].textContent = "· " + n + (n === 1 ? " review" : " reviews");
+            list.appendChild(head);
+            list.hidden = false;
+          }
+          reviews.forEach(function (rv) {
+            var item = document.createElement("article");
+            item.className = "pdp-review";
+            var stars = document.createElement("p"); stars.className = "pdp-review__stars";
+            stars.textContent = starText(rv.rating); stars.setAttribute("aria-label", rv.rating + " out of 5 stars");
+            item.appendChild(stars);
+            if (rv.title) { var t = document.createElement("h3"); t.className = "pdp-review__title"; t.textContent = rv.title; item.appendChild(t); }
+            var b = document.createElement("p"); b.className = "pdp-review__body"; b.textContent = plainText(rv.body_html); item.appendChild(b);
+            var meta = document.createElement("p"); meta.className = "pdp-review__meta";
+            var date = rv.created_at ? new Date(rv.created_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+            meta.textContent = (rv.reviewer_name || "Anonymous") + (rv.verified_buyer ? " · Verified buyer" : "") + (date ? " · " + date : "");
+            item.appendChild(meta);
+            if (rv.reply_content) { var rp = document.createElement("p"); rp.className = "pdp-review__reply"; rp.textContent = "LongFlight: " + plainText(rv.reply_content); item.appendChild(rp); }
+            list.insertBefore(item, more);
+          });
+          var pages = d.pagination && d.pagination.total_pages;
+          if (pages && page < pages) {
+            if (!more) {
+              more = document.createElement("button");
+              more.type = "button"; more.className = "btn btn--ghost review-list__more"; more.textContent = "Show more reviews";
+              more.addEventListener("click", function () { page++; more.disabled = true; load().then(function () { if (more) more.disabled = false; }); });
+              list.appendChild(more);
+            }
+          } else if (more) { more.remove(); more = null; }
+        })
+        .catch(function () { /* reviews are optional; leave the page as is */ });
+    }
+    load();
+  });
+
   /* ---------- Contact form → opens a pre-filled email ---------- */
   var contactForm = document.querySelector(".contact form");
   if (contactForm) {
