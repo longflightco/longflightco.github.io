@@ -40,8 +40,10 @@
   };
 
   // ViewContent on product pages (any page with the variant map main.js uses).
-  var lfVariants = document.querySelector("[data-lf-variants]");
-  if (lfVariants) {
+  // This script loads in <head>, so wait for the body before looking for it.
+  var trackViewContent = function () {
+    var lfVariants = document.querySelector("[data-lf-variants]");
+    if (!lfVariants) return;
     var priceEl = document.querySelector(".pdp__price");
     var priceMatch = priceEl && priceEl.textContent.match(/\$([0-9]+(?:\.[0-9]{1,2})?)/);
     var nameEl = document.querySelector(".pdp__info h1");
@@ -51,5 +53,10 @@
       currency: "CAD",
       value: priceMatch ? parseFloat(priceMatch[1]) : undefined
     });
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", trackViewContent);
+  } else {
+    trackViewContent();
   }
 })();
