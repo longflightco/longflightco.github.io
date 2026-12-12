@@ -211,15 +211,8 @@
     var items = readCart();
     if (!items.length) return;
     var path = items.map(function (it) { return it.id + ":" + it.qty; }).join(",");
-    if (window.fbq) {
-      fbq("track", "InitiateCheckout", {
-        content_ids: items.map(function (it) { return it.id; }),
-        content_type: "product",
-        num_items: cartCount(items),
-        currency: "CAD",
-        value: items.reduce(function (sum, it) { return sum + it.price * it.qty; }, 0)
-      });
-    }
+    // No InitiateCheckout here: Shopify's checkout fires it (with price) on
+    // shop.longflight.shop. Sending it from this site too double-counted it.
     var url = "https://" + SHOP_DOMAIN + "/cart/" + path;
     // Hand the Meta click id to Shopify's own pixel so it can re-attach this
     // purchase to the ad click, since that cookie doesn't cross domains.
