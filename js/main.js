@@ -682,19 +682,36 @@
     load();
   });
 
-  /* ---------- Contact form → opens a pre-filled email, then shows a fallback note ---------- */
+  /* ---------- Contact form → Formspree (sends straight to the inbox) ---------- */
   var contactForm = document.querySelector(".contact form");
   if (contactForm) {
+    var cStatus = contactForm.querySelector("[data-contact-status]");
+    var cBtn = contactForm.querySelector('button[type="submit"]');
+    var cShow = function (html, ok) {
+      cStatus.innerHTML = html; cStatus.hidden = false;
+      cStatus.style.fontWeight = ok ? "600" : "400";
+    };
     contactForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; };
-      var name = val("c-name"), email = val("c-email"), msg = val("c-msg");
-      var subject = "Website enquiry" + (name ? " from " + name : "");
-      var body = "Name: " + name + "\nEmail: " + email + "\n\nMessage:\n" + msg;
-      var note = contactForm.querySelector("[data-contact-sent]");
-      if (note) { note.hidden = false; }
-      window.location.href = "mailto:longflightinquiries@gmail.com?subject=" +
-        encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      var email = document.getElementById("c-email"), msg = document.getElementById("c-msg");
+      if (!email.value.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())) { cShow("Please enter a valid email so we can reply."); email.focus(); return; }
+      if (!msg.value.trim()) { cShow("Please write a short message."); msg.focus(); return; }
+      var data = new FormData(contactForm);
+      var name = (data.get("name") || "").toString().trim();
+      data.append("_subject", "Website enquiry" + (name ? " from " + name : ""));
+      data.append("_replyto", email.value.trim());
+      cBtn.disabled = true; cBtn.firstChild.nodeValue = "Sending\u2026 ";
+      fetch(contactForm.action, { method: "POST", body: data, headers: { Accept: "application/json" } })
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          contactForm.reset();
+          cShow("Message sent. Thanks! We'll reply within one business day.", true);
+          if (window.fbq) { try { window.fbq("track", "Contact"); } catch (err) {} }
+        })
+        .catch(function () {
+          cShow('Sorry, that didn\'t go through. Please email us at <a class="link-underline" href="mailto:longflightinquiries@gmail.com">longflightinquiries@gmail.com</a>.');
+        })
+        .then(function () { cBtn.disabled = false; cBtn.firstChild.nodeValue = "Send "; });
     });
   }
   /* ---------- ?color=black (or grey) preselects that colour on product pages ---------- */
