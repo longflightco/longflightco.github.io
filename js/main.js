@@ -99,7 +99,18 @@
   // fixed prices set in Shopify Markets. Checkout currency is still decided by
   // Shopify from the shopper's location.
   var CUR_KEY = "lf_currency";
-  function getCur() { try { return localStorage.getItem(CUR_KEY) === "USD" ? "USD" : "CAD"; } catch (e) { return "CAD"; } }
+  // No saved choice yet: show USD to shoppers whose device is set to a US time
+  // zone (Canadian and all other zones keep CAD). The toggle still overrides it.
+  var CA_TZ = /^America\/(Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Swift_Current|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Dawson|Dawson_Creek|Fort_Nelson|Creston|Yellowknife|Inuvik|Iqaluit|Rankin_Inlet|Resolute|Cambridge_Bay|Atikokan|Blanc-Sablon|Nipigon|Thunder_Bay|Rainy_River|Pangnirtung)$/;
+  var US_TZ = /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Juneau|Sitka|Yakutat|Nome|Metlakatla|Adak|Boise|Detroit|Menominee|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu|US\/.+)$/;
+  function guessCur() {
+    try { var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; if (!CA_TZ.test(tz) && US_TZ.test(tz)) return "USD"; } catch (e) {}
+    return "CAD";
+  }
+  function getCur() {
+    try { var v = localStorage.getItem(CUR_KEY); if (v === "USD" || v === "CAD") return v; } catch (e) {}
+    return guessCur();
+  }
   var USD_UNIT = { "84.99": 61, "59.99": 43, "129.99": 93, "90.99": 65, "74.99": 54, "55.99": 40, "44.99": 33, "69.99": 50, "54.99": 40, "104.99": 75 };
   function convertUnit(n) {
     if (getCur() === "USD") { var u = USD_UNIT[(Math.round(n * 100) / 100).toFixed(2)]; return (u != null) ? u : n; }
@@ -617,6 +628,8 @@
     list.className = "review-list";
     list.hidden = true;
     section.insertBefore(list, card);
+    // Hide the whole Reviews block until there is at least one published review.
+    section.hidden = true;
     var page = 1, perPage = 5, more = null;
     function load() {
       var url = "https://api.judge.me/reviews/reviews_for_widget?" + new URLSearchParams({
@@ -628,6 +641,7 @@
           var reviews = (d && d.reviews) || [];
           if (page === 1) {
             if (!d || !d.number_of_reviews || !reviews.length) return;
+            section.hidden = false;
             var n = d.number_of_reviews;
             var head = document.createElement("p");
             head.className = "review-list__summary";
@@ -681,4 +695,11 @@
         encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
     });
   }
+  /* ---------- Holiday gift note on made-to-order pages (Nov 20 to Dec 25) ---------- */
+  (function () {
+    var d = new Date(), m = d.getMonth(), day = d.getDate();
+    if ((m === 10 && day >= 20) || (m === 11 && day <= 25)) {
+      document.querySelectorAll("[data-holiday-note]").forEach(function (el) { el.hidden = false; });
+    }
+  })();
 })();

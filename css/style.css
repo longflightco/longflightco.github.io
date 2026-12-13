@@ -900,3 +900,6 @@ body.cart-open .cart-drawer { transform: translateX(0); }
   .policy-toc a { padding-block: 0.45rem; }
   .hero__card-tag { font-size: 0.8rem; }
 }
+
+.pdp__note[hidden], .pdp-reviews[hidden] { display: none; }
+.pdp__note--gift { margin-top: .6rem; }
