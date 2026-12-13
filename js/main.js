@@ -695,6 +695,18 @@
         encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
     });
   }
+  /* ---------- ?color=black (or grey) preselects that colour on product pages ---------- */
+  (function () {
+    var m = /[?&]colou?r=([a-z]+)/i.exec(window.location.search);
+    if (!m) return;
+    var want = m[1].toLowerCase();
+    var group = document.querySelector('.sizes[aria-label="Colour"]');
+    if (!group) return;
+    Array.prototype.forEach.call(group.querySelectorAll("button"), function (b) {
+      if (b.textContent.trim().toLowerCase() === want && b.getAttribute("aria-pressed") !== "true") b.click();
+    });
+  })();
+
   /* ---------- Holiday gift note on made-to-order pages (Nov 20 to Dec 25) ---------- */
   (function () {
     var d = new Date(), m = d.getMonth(), day = d.getDate();
