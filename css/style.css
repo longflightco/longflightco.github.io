@@ -903,3 +903,12 @@ body.cart-open .cart-drawer { transform: translateX(0); }
 
 .pdp__note[hidden], .pdp-reviews[hidden] { display: none; }
 .pdp__note--gift { margin-top: .6rem; }
+
+/* Mobile: keep the floating buy bar from covering the end of the footer */
+@media (max-width: 959px) { body:has(.addbar-mobile) .footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); } }
+/* Mobile hero: drop the "scroll" cue and tighten spacing so the products show on the first screen */
+@media (max-width: 899px) {
+  .hero__text .hero__scroll { display: none; }
+  .hero__text .lead { margin-top: 1rem; }
+  .hero__text .hero__actions { margin-top: 1.25rem; }
+}

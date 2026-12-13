@@ -132,7 +132,7 @@
       '<div class="cart-drawer__body"></div>' +
       '<div class="cart-drawer__foot">' +
         '<div class="cart-drawer__row"><span>Subtotal</span><span class="cart-drawer__subtotal">$0.00</span></div>' +
-        '<p class="cart-drawer__note">Taxes and shipping calculated at checkout.</p>' +
+        '<p class="cart-drawer__note">Free shipping to Canada and the USA. Taxes calculated at checkout.</p>' +
         '<button class="btn cart-drawer__checkout" type="button">Checkout</button>' +
         '<button class="cart-drawer__continue" type="button">Continue shopping</button>' +
       '</div>';
