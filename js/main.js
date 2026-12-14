@@ -78,6 +78,19 @@
   var SHOP_DOMAIN = "shop.longflight.shop";
   var CART_KEY = "lf_cart_v1";
 
+  // WELCOME10 runs until Dec 31, 2026 at 11:59 PM Eastern (the end date set in
+  // Shopify). After that the countdown, bag note and set-page line disappear
+  // and checkout stops adding the code. Change both here AND in Shopify.
+  var PROMO_END = Date.parse("2027-01-01T04:59:00Z");
+  function promoActive() { return Date.now() < PROMO_END; }
+  function promoLeft(withSecs) {
+    var ms = Math.max(0, PROMO_END - Date.now());
+    var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24,
+        m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60;
+    function p2(n) { return (n < 10 ? "0" : "") + n; }
+    return d + "d " + p2(h) + "h " + p2(m) + "m" + (withSecs ? " " + p2(sec) + "s" : "");
+  }
+
   function readCart() {
     try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; }
     catch (e) { return []; }
@@ -132,7 +145,7 @@
       '<div class="cart-drawer__body"></div>' +
       '<div class="cart-drawer__foot">' +
         '<div class="cart-drawer__row"><span>Subtotal</span><span class="cart-drawer__subtotal">$0.00</span></div>' +
-        '<p class="cart-drawer__note"><strong>First order? 10% off is applied automatically at checkout</strong> (code WELCOME10).</p>' +
+        '<p class="cart-drawer__note" data-promo><strong>First order? 10% off is applied automatically at checkout</strong> (code WELCOME10). Ends in <span data-promo-left></span>.</p>' +
         '<p class="cart-drawer__note">Free shipping to Canada and the USA. No hidden fees.</p>' +
         '<button class="btn cart-drawer__checkout" type="button">Checkout</button>' +
         '<button class="cart-drawer__continue" type="button">Continue shopping</button>' +
@@ -226,16 +239,40 @@
     // No InitiateCheckout here: Shopify's checkout fires it (with price) on
     // shop.longflight.shop. Sending it from this site too double-counted it.
     // WELCOME10 = 10% off, one use per customer (first order). Shopify applies it from the link.
-    var url = "https://" + SHOP_DOMAIN + "/cart/" + path + "?discount=WELCOME10";
+    var q = [];
+    if (promoActive()) q.push("discount=WELCOME10");
     // Hand the Meta click id to Shopify's own pixel so it can re-attach this
     // purchase to the ad click, since that cookie doesn't cross domains.
     var fbclid = window.lfFbclid && window.lfFbclid();
-    if (fbclid) url += "&fbclid=" + encodeURIComponent(fbclid);
+    if (fbclid) q.push("fbclid=" + encodeURIComponent(fbclid));
+    var url = "https://" + SHOP_DOMAIN + "/cart/" + path + (q.length ? "?" + q.join("&") : "");
     window.location.href = url;
   }
 
   buildDrawer();
   renderCount();
+
+  /* ---------- WELCOME10 countdown (banner, bag, set page) ---------- */
+  (function promoCountdown() {
+    var bannerSpans = Array.prototype.filter.call(
+      document.querySelectorAll(".announce__track span"),
+      function (el) { return el.textContent.indexOf("WELCOME10") !== -1; });
+    var srOnly = document.querySelector(".announce .sr-only");
+    function tick() {
+      if (!promoActive()) {
+        bannerSpans.forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+        if (srOnly) srOnly.textContent = "Free shipping to Canada and the USA. 14-day money-back guarantee.";
+        document.querySelectorAll("[data-promo]").forEach(function (el) { el.hidden = true; });
+        return false;
+      }
+      var left = promoLeft(true);
+      bannerSpans.forEach(function (el) { el.textContent = "10% off your first order: code WELCOME10 \u00b7 ends in " + left; });
+      document.querySelectorAll("[data-promo-left]").forEach(function (el) { el.textContent = promoLeft(false); });
+      return true;
+    }
+    if (srOnly && promoActive()) srOnly.textContent = "10% off your first order with code WELCOME10, until December 31. Free shipping to Canada and the USA.";
+    if (tick()) { var t = setInterval(function () { if (!tick()) clearInterval(t); }, 1000); }
+  })();
 
   // Bag button(s) open the on-site drawer, never navigate away to Shopify.
   document.querySelectorAll(".nav__cart").forEach(function (el) {

@@ -162,7 +162,7 @@ h1, h2, h3, h4 {
   flex: none; display: flex; align-items: center; width: max-content; white-space: nowrap;
   animation: announce-marquee 30s linear infinite; will-change: transform;
 }
-.announce__track span { display: inline-flex; align-items: center; }
+.announce__track span { display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; }
 .announce__track span::after { content: "\2726"; margin: 0 3.25rem; opacity: 0.5; }
 @keyframes announce-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .announce:hover .announce__track { animation-play-state: paused; }
