@@ -132,7 +132,8 @@
       '<div class="cart-drawer__body"></div>' +
       '<div class="cart-drawer__foot">' +
         '<div class="cart-drawer__row"><span>Subtotal</span><span class="cart-drawer__subtotal">$0.00</span></div>' +
-        '<p class="cart-drawer__note">Free shipping to Canada and the USA. The price you see is the price you pay.</p>' +
+        '<p class="cart-drawer__note"><strong>First order? 10% off is applied automatically at checkout</strong> (code WELCOME10).</p>' +
+        '<p class="cart-drawer__note">Free shipping to Canada and the USA. No hidden fees.</p>' +
         '<button class="btn cart-drawer__checkout" type="button">Checkout</button>' +
         '<button class="cart-drawer__continue" type="button">Continue shopping</button>' +
       '</div>';
@@ -224,11 +225,12 @@
     var path = items.map(function (it) { return it.id + ":" + it.qty; }).join(",");
     // No InitiateCheckout here: Shopify's checkout fires it (with price) on
     // shop.longflight.shop. Sending it from this site too double-counted it.
-    var url = "https://" + SHOP_DOMAIN + "/cart/" + path;
+    // WELCOME10 = 10% off, one use per customer (first order). Shopify applies it from the link.
+    var url = "https://" + SHOP_DOMAIN + "/cart/" + path + "?discount=WELCOME10";
     // Hand the Meta click id to Shopify's own pixel so it can re-attach this
     // purchase to the ad click, since that cookie doesn't cross domains.
     var fbclid = window.lfFbclid && window.lfFbclid();
-    if (fbclid) url += "?fbclid=" + encodeURIComponent(fbclid);
+    if (fbclid) url += "&fbclid=" + encodeURIComponent(fbclid);
     window.location.href = url;
   }
 
