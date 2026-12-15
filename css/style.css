@@ -912,3 +912,30 @@ body.cart-open .cart-drawer { transform: translateX(0); }
   .hero__text .lead { margin-top: 1rem; }
   .hero__text .hero__actions { margin-top: 1.25rem; }
 }
+
+/* WELCOME10 countdown: fixed banner line, bag box, product-page box */
+.announce__promo { display: none; margin: 0; width: 100%; text-align: center; white-space: nowrap;
+  font-size: 0.82rem; font-weight: 600; letter-spacing: 0.1em; font-variant-numeric: tabular-nums; }
+.announce.is-promo { justify-content: center; }
+.announce.is-promo .announce__track { display: none; }
+.announce.is-promo .announce__promo { display: block; }
+.announce__short { display: none; }
+@media (max-width: 600px) {
+  .announce__promo { font-size: 0.74rem; letter-spacing: 0.05em; }
+  .announce__long { display: none; }
+  .announce__short { display: inline; }
+}
+.cart-promo { margin: 0.75rem 0 0.9rem; padding: 0.85rem 1rem; border-radius: 12px; background: var(--ink); color: var(--paper); }
+.cart-promo__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.15rem 0.75rem; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.cart-promo__top strong { font-size: 0.95rem; }
+.cart-promo__top > * { white-space: nowrap; }
+.cart-promo__row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.5rem; font-size: 1.05rem; font-weight: 600; }
+.cart-promo__total { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.cart-promo__sub { margin: 0.35rem 0 0; font-size: 0.76rem; opacity: 0.75; }
+.pdp__promo { margin-top: 0.75rem; padding: 0.75rem 1rem; border-radius: 12px; background: var(--ink); color: var(--paper); font-size: 0.92rem; line-height: 1.45; }
+.pdp__promo b { font-size: 1.1rem; }
+.pdp__promo-tag { display: inline-block; margin-right: 0.35rem; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75; }
+.pdp__promo-time { display: block; margin-top: 0.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pdp__promo[hidden], .cart-promo[hidden] { display: none; }
+.cart-drawer__foot.is-empty .cart-promo { display: none; }
+@media (max-width: 360px) { .announce__promo { font-size: 0.66rem; letter-spacing: 0.03em; } }

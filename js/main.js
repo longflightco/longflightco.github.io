@@ -145,7 +145,11 @@
       '<div class="cart-drawer__body"></div>' +
       '<div class="cart-drawer__foot">' +
         '<div class="cart-drawer__row"><span>Subtotal</span><span class="cart-drawer__subtotal">$0.00</span></div>' +
-        '<p class="cart-drawer__note" data-promo><strong>First order? 10% off is applied automatically at checkout</strong> (code WELCOME10). Ends in <span data-promo-left></span>.</p>' +
+        '<div class="cart-promo" data-promo>' +
+          '<div class="cart-promo__top"><strong>First order: 10% off</strong><span>Ends in <span data-promo-left></span></span></div>' +
+          '<div class="cart-promo__row"><span>First-order total</span><span class="cart-promo__total" data-promo-total></span></div>' +
+          '<p class="cart-promo__sub">You save <span data-promo-save></span>. Code WELCOME10 is applied automatically at checkout.</p>' +
+        '</div>' +
         '<p class="cart-drawer__note">Free shipping to Canada and the USA. No hidden fees.</p>' +
         '<button class="btn cart-drawer__checkout" type="button">Checkout</button>' +
         '<button class="cart-drawer__continue" type="button">Continue shopping</button>' +
@@ -210,6 +214,11 @@
       '</div>';
     }).join("");
     subtotalEl.textContent = money(sub);
+    // Shopify rounds the 10% down to the cent (129.99 -> 12.99 off), so match it.
+    var subC = Math.round(sub * 100), offC = Math.floor(subC / 10);
+    var tEl = drawer.querySelector("[data-promo-total]"), sEl = drawer.querySelector("[data-promo-save]");
+    if (tEl) tEl.textContent = money((subC - offC) / 100);
+    if (sEl) sEl.textContent = money(offC / 100);
     renderCount();
   }
 
@@ -254,20 +263,35 @@
 
   /* ---------- WELCOME10 countdown (banner, bag, set page) ---------- */
   (function promoCountdown() {
+    var announce = document.querySelector(".announce");
     var bannerSpans = Array.prototype.filter.call(
       document.querySelectorAll(".announce__track span"),
       function (el) { return el.textContent.indexOf("WELCOME10") !== -1; });
     var srOnly = document.querySelector(".announce .sr-only");
+    // While the offer runs, the banner stops scrolling and shows one fixed,
+    // larger line with the countdown. After the deadline the old marquee
+    // (free shipping + guarantee) comes back.
+    var promoLine = null;
+    if (announce && promoActive()) {
+      promoLine = document.createElement("p");
+      promoLine.className = "announce__promo";
+      promoLine.setAttribute("aria-hidden", "true");
+      promoLine.innerHTML = '<span class="announce__long">10% off your first order \u00b7 code WELCOME10 \u00b7 </span>' +
+        '<span class="announce__short">10% off first order \u00b7 </span>ends in <span data-promo-left></span>';
+      announce.insertBefore(promoLine, announce.firstChild);
+      announce.classList.add("is-promo");
+    }
     function tick() {
       if (!promoActive()) {
         bannerSpans.forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+        if (promoLine && promoLine.parentNode) promoLine.parentNode.removeChild(promoLine);
+        if (announce) announce.classList.remove("is-promo");
         if (srOnly) srOnly.textContent = "Free shipping to Canada and the USA. 14-day money-back guarantee.";
         document.querySelectorAll("[data-promo]").forEach(function (el) { el.hidden = true; });
         return false;
       }
       var left = promoLeft(true);
-      bannerSpans.forEach(function (el) { el.textContent = "10% off your first order: code WELCOME10 \u00b7 ends in " + left; });
-      document.querySelectorAll("[data-promo-left]").forEach(function (el) { el.textContent = promoLeft(false); });
+      document.querySelectorAll("[data-promo-left]").forEach(function (el) { el.textContent = left; });
       return true;
     }
     if (srOnly && promoActive()) srOnly.textContent = "10% off your first order with code WELCOME10, until December 31. Free shipping to Canada and the USA.";
