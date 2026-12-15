@@ -602,6 +602,85 @@
     barObserver.observe(buybar);
   }
 
+  /* ---------- "Get 10% off" email pop-up (WELCOME10) ---------- */
+  // Shows once per visitor while WELCOME10 runs: after 12s or half a page of
+  // scrolling. Closing it hides it for 7 days; signing up hides it for good.
+  // The form inside uses the same Klaviyo signup handler as the other forms,
+  // so a signup lands on the Klaviyo list as subscribed.
+  var POP_KEY = "lf_popup_v1";
+  (function signupPopup() {
+    if (!promoActive()) return;
+    if (/policies|contact/.test(location.pathname)) return;
+    var st = null;
+    try { st = JSON.parse(localStorage.getItem(POP_KEY) || "null"); } catch (e) {}
+    if (st && (st.done || Date.now() - st.closed < 7 * 864e5)) return;
+    var pop = document.createElement("div");
+    pop.className = "lf-pop";
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-modal", "true");
+    pop.setAttribute("aria-labelledby", "lf-pop-title");
+    pop.hidden = true;
+    pop.innerHTML =
+      '<div class="lf-pop__backdrop" data-pop-close></div>' +
+      '<div class="lf-pop__card">' +
+        '<button class="lf-pop__x" type="button" aria-label="Close" data-pop-close>&times;</button>' +
+        '<p class="lf-pop__eyebrow">Boarding list</p>' +
+        '<h2 class="lf-pop__title" id="lf-pop-title">Get 10% off your first order</h2>' +
+        '<p class="lf-pop__lead" data-pop-intro>Join the boarding list and we\'ll show your code right away. Offer ends in <span data-promo-left></span>.</p>' +
+        '<form data-signup data-source="10% pop-up" data-popup novalidate>' +
+          '<div class="field">' +
+            '<label for="lf-pop-email" class="sr-only">Email address</label>' +
+            '<input id="lf-pop-email" name="email" type="email" inputmode="email" placeholder="you@email.com" autocomplete="email" required />' +
+            '<button class="btn btn--light" type="submit">Get my 10%</button>' +
+          '</div>' +
+          '<p class="signup__msg" role="status" aria-live="polite"></p>' +
+        '</form>' +
+        '<div class="lf-pop__done" hidden>' +
+          '<p class="lf-pop__lead">You\'re on the list. Your code:</p>' +
+          '<p class="lf-pop__code">WELCOME10</p>' +
+          '<p class="lf-pop__small">It\'s applied automatically when you check out from this site, so there\'s nothing to copy.</p>' +
+          '<button class="btn btn--light lf-pop__go" type="button" data-pop-close>Keep shopping</button>' +
+        '</div>' +
+        '<p class="lf-pop__small">Occasional emails about new pieces and offers. Unsubscribe anytime.</p>' +
+        '<button class="lf-pop__no" type="button" data-pop-close>No thanks</button>' +
+      '</div>';
+    document.body.appendChild(pop);
+    var shown = false, lastFocus = null;
+    function save(o) { try { localStorage.setItem(POP_KEY, JSON.stringify(o)); } catch (e) {} }
+    function show() {
+      if (shown || document.body.classList.contains("cart-open") || !promoActive()) return;
+      shown = true; lastFocus = document.activeElement;
+      pop.hidden = false;
+      requestAnimationFrame(function () { pop.classList.add("is-open"); });
+      document.body.style.overflow = "hidden";
+      window.removeEventListener("scroll", onScroll);
+    }
+    function hide() {
+      pop.classList.remove("is-open");
+      document.body.style.overflow = "";
+      setTimeout(function () { pop.hidden = true; }, 300);
+      if (!(st && st.done)) save({ closed: Date.now() });
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    pop.addEventListener("click", function (e) { if (e.target.closest("[data-pop-close]")) hide(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && pop.classList.contains("is-open")) hide(); });
+    pop.addEventListener("lf:signed-up", function () {
+      st = { done: true }; save(st);
+      pop.querySelector("form").hidden = true;
+      pop.querySelector(".lf-pop__no").hidden = true;
+      pop.querySelector("[data-pop-intro]").hidden = true;
+      pop.querySelector(".lf-pop__title").textContent = "Welcome aboard";
+      pop.querySelector(".lf-pop__done").hidden = false;
+      var go = pop.querySelector(".lf-pop__go"); if (go) go.focus();
+    });
+    function onScroll() {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      if (h > 0 && window.scrollY / h > 0.5) show();
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    setTimeout(show, 12000);
+  })();
+
   /* ---------- Email signup → Klaviyo list (client subscriptions API) ---------- */
   // Public values only: the company ID is Klaviyo's public site key; no private key is used here.
   var KLAVIYO_COMPANY_ID = "SFxkhk";
@@ -628,8 +707,11 @@
         }, relationships: { list: { data: { type: "list", id: KLAVIYO_LIST_ID } } } } })
       }).then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
-        say("You're on the boarding list. Welcome aboard!", true);
+        say(promoActive() ? "You're on the list. Your 10% code: WELCOME10 (applied automatically at checkout)." : "You're on the boarding list. Welcome aboard!", true);
         form.reset();
+        // Anyone who signs up anywhere won't see the pop-up again.
+        try { localStorage.setItem(POP_KEY, JSON.stringify({ done: true })); } catch (err) {}
+        if (form.hasAttribute("data-popup")) form.dispatchEvent(new CustomEvent("lf:signed-up", { bubbles: true }));
         try { if (window.fbq) fbq("track", "Lead"); } catch (err) {}
         try { if (window.gtag) gtag("event", "sign_up", { method: form.getAttribute("data-source") || "website" }); } catch (err) {}
       }).catch(function () {
