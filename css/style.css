@@ -968,3 +968,6 @@ body.cart-open .cart-drawer { transform: translateX(0); }
 }
 @media (prefers-reduced-motion: reduce) { .lf-pop__card, .lf-pop__backdrop { transition: none; } }
 .lf-pop [hidden] { display: none !important; }
+
+.cart-arrival { margin: 0.6rem 0 0; font-size: 0.8rem; line-height: 1.45; color: var(--ink); }
+.cart-arrival strong { font-weight: 700; }

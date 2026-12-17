@@ -83,6 +83,14 @@
   // and checkout stops adding the code. Change both here AND in Shopify.
   var PROMO_END = Date.parse("2027-01-01T04:59:00Z");
   function promoActive() { return Date.now() < PROMO_END; }
+  // Made-to-order arrival window: about 2 to 4 weeks from today.
+  function mtoWindow() {
+    var M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    function f(days) { var d = new Date(); d.setDate(d.getDate() + days); return M[d.getMonth()] + " " + d.getDate(); }
+    return f(14) + " \u2013 " + f(28);
+  }
+  // Nov 20 to Dec 25: a 2-week minimum means orders land after Christmas.
+  function beforeXmas() { var d = new Date(), m = d.getMonth(), day = d.getDate(); return (m === 10 && day >= 20) || (m === 11 && day <= 25); }
   function promoLeft(withSecs) {
     var ms = Math.max(0, PROMO_END - Date.now());
     var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24,
@@ -150,6 +158,7 @@
           '<div class="cart-promo__row"><span>First-order total</span><span class="cart-promo__total" data-promo-total></span></div>' +
           '<p class="cart-promo__sub">You save <span data-promo-save></span>. Code WELCOME10 is applied automatically at checkout.</p>' +
         '</div>' +
+        '<p class="cart-arrival" data-cart-arrival hidden></p>' +
         '<p class="cart-drawer__note">Free shipping to Canada and the USA. No hidden fees.</p>' +
         '<button class="btn cart-drawer__checkout" type="button">Checkout</button>' +
         '<button class="cart-drawer__continue" type="button">Continue shopping</button>' +
@@ -219,6 +228,12 @@
     var tEl = drawer.querySelector("[data-promo-total]"), sEl = drawer.querySelector("[data-promo-save]");
     if (tEl) tEl.textContent = money((subC - offC) / 100);
     if (sEl) sEl.textContent = money(offC / 100);
+    var arr = drawer.querySelector("[data-cart-arrival]");
+    if (arr) {
+      var hasMTO = items.some(function (it) { return /flightmode/i.test(it.name + " " + it.url); });
+      arr.hidden = !hasMTO;
+      if (hasMTO) arr.innerHTML = '<strong>FlightMode is made to order.</strong> Order today and it arrives about <strong>' + mtoWindow() + '</strong>' + (beforeXmas() ? ', after December 25.' : '.');
+    }
     renderCount();
   }
 
@@ -871,11 +886,10 @@
     });
   })();
 
-  /* ---------- Holiday gift note on made-to-order pages (Nov 20 to Dec 25) ---------- */
+  /* ---------- Arrival window note on made-to-order pages (holiday wording Nov 20 to Dec 25) ---------- */
   (function () {
-    var d = new Date(), m = d.getMonth(), day = d.getDate();
-    if ((m === 10 && day >= 20) || (m === 11 && day <= 25)) {
-      document.querySelectorAll("[data-holiday-note]").forEach(function (el) { el.hidden = false; });
-    }
+    var html = '<strong>Order today, arrives about ' + mtoWindow() + '.</strong>' +
+      (beforeXmas() ? ' Made to order, so it won\'t arrive before December 25. Buying a gift? It still makes a great one for the new year.' : '');
+    document.querySelectorAll("[data-holiday-note]").forEach(function (el) { el.innerHTML = html; el.hidden = false; });
   })();
 })();
